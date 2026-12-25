@@ -76,7 +76,7 @@ function draw(){
  else{const o=get();if(!o){view='login';return draw()}
   if(view==='obra')h=head+painel(o)+info(o)+fotos(o)+contratos(o)+'<a class="b" href="https://wa.me/5524988066231" target="_blank" rel="noopener">Falar no WhatsApp</a><button class="s" onclick="go(\'login\')">Sair</button>';
   else h=`<button class="s" onclick="go('adm')">← Voltar</button>`+painel(o)+`<div class="c"><h2>Andamento</h2><input id="p" type="number" min="0" max="100" value="${+o.pct||0}" aria-label="Porcentagem"><div class="r">${[-5,5,10].map(n=>`<button class="s" onclick="p.value=Math.min(100,Math.max(0,+p.value+${n}))">${n>0?'+':''}${n}%</button>`).join('')}</div><button onclick="salvar()">Salvar andamento</button></div>${cadastro(o)}${form(o)}<div class="c"><h2>Enviar fotos</h2><label for="ct">Categoria das fotos</label><select id="ct"><option value="">Escolha a categoria</option>${CAT.map(c=>`<option>${c}</option>`).join('')}</select><input id="lg" placeholder="Legenda (opcional)"><input id="fl" type="file" accept="image/*" multiple><button onclick="enviar(this)">Enviar fotos</button></div><div class="c"><h2>Trocar senha</h2><input id="tr" placeholder="Nova senha"><button class="s" onclick="trocar()">Salvar senha</button></div>`+fotos(o,true)+contratos(o,true)}
- A.innerHTML=h+`<p class="mu" role="status">${esc(msg)}</p><p class="mu" style="font-size:.75rem">versão 6</p>`;
+ A.innerHTML=h+`<p class="mu" role="status">${esc(msg)}</p><p class="mu" style="font-size:.75rem">versão 7</p>`;
 }
 function aviso(t){msg=t;const s=A.querySelector('[role=status]');if(s)s.textContent=t}
 function abrirAdm(){go('senha')}
@@ -93,7 +93,7 @@ async function enviar(btn){if(!assets)return aviso('Envio de fotos indisponível
  try{for(const f of files){aviso(`Enviando ${novas.length+1} de ${files.length}…`);const r=await assets.upload(await reduz(f));novas.push({id:r.id,leg,cat,data:new Date().toLocaleDateString('pt-BR')})}}catch(e){msg='Uma foto falhou.'}
  const o=obras.find(o=>o.id===id);if(novas.length)await grava(id,{...o,fotos:[...novas,...(o.fotos||[])],em:novas[0].data},`${novas.length} foto(s) enviada(s).`);btn.disabled=false}
 async function apagar(i,b){if(b.textContent!=='Confirmar')return b.textContent='Confirmar';const o=get(),f=[...o.fotos],[x]=f.splice(i,1);if(await grava(cur,{...o,fotos:f},'Foto apagada.'))try{await assets?.delete(x.id)}catch(e){}}
-const sb=window.supabase&&supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const sb=window.supabase&&supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,lock:(n,t,fn)=>fn()}});
 const url=id=>sb.storage.from('obras').getPublicUrl(id).data.publicUrl;
 const ok=r=>{if(r.error)throw r.error};
 if(sb){db={doc:p=>({set:async x=>{const id=p.split('/')[1];ok(await sb.from('mo_obras').upsert({id,dados:x}));const i=obras.findIndex(o=>o.id===id),o={id,...x};i<0?obras.push(o):obras[i]=o}})};
